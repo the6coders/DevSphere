@@ -36,6 +36,7 @@ const SidebarItem = ({ title, icon: Icon, path }) => {
       />
 
       <span>{title}</span>
+
     </NavLink>
   );
 };

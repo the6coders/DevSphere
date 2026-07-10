@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { FiHash, FiTrendingUp, FiUsers } from "react-icons/fi";
+import { FiHash, FiTrendingUp, FiUsers, FiBook } from "react-icons/fi";
+import { useTagStore } from "@/store/tagStore";
 
 const trendingTags = [
   { id: 1, name: "React", slug: "react", count: "12.4k articles" },
@@ -39,24 +41,37 @@ const PersonRow = ({ name, handle, initials, color }) => (
         <p className="text-xs text-zinc-500">@{handle}</p>
       </div>
     </div>
-    <button
-      className="text-xs text-blue-500 hover:text-blue-400 font-semibold transition-colors shrink-0 ml-2"
-      type="button"
-    >
+    <button className="text-xs text-blue-500 hover:text-blue-300 font-semibold transition-colors shrink-0 ml-2" type="button">
       Follow
     </button>
   </div>
 );
 
 const RightSidebar = () => {
+  const { trendingTags: backendTrending, fetchTrendingTags } = useTagStore();
+
+  useEffect(() => {
+    fetchTrendingTags();
+  }, [fetchTrendingTags]);
+
+  // Fall back to hardcoded while loading
+  const trendingTagsList =
+    backendTrending.length > 0
+      ? backendTrending.map((t) => ({
+          id: t._id ?? t.id ?? t.slug,
+          name: t.name,
+          slug: t.slug,
+          count: `${(t.postsCount ?? t.postCount ?? 0).toLocaleString()} articles`,
+        }))
+      : trendingTags;
+
   return (
     <aside className="sticky top-16 h-[calc(100vh-64px)] flex flex-col gap-5 overflow-y-auto border-l border-zinc-800 bg-[#0d1117] px-5 py-6">
-
       {/* Trending Tags */}
       <section aria-labelledby="trending-tags-heading">
         <SectionHeader icon={FiTrendingUp} title="Trending Tags" />
         <div className="space-y-0.5">
-          {trendingTags.map((tag) => (
+          {trendingTagsList.map((tag) => (
             <NavLink
               key={tag.id}
               to={`/tags/${tag.slug}`}
@@ -88,14 +103,13 @@ const RightSidebar = () => {
 
       {/* Popular Publications */}
       <section aria-labelledby="popular-publications-heading">
-        <SectionHeader icon={FiHash} title="Popular Publications" />
+        <SectionHeader icon={FiBook} title="Popular Publications" />
         <div className="space-y-3.5">
           {popularPublications.map((pub) => (
             <PersonRow key={pub.id} {...pub} />
           ))}
         </div>
       </section>
-
     </aside>
   );
 };

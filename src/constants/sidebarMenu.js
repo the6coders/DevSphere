@@ -11,6 +11,8 @@ import { HiOutlinePencilSquare } from "react-icons/hi2";
 
 import { IoColorPaletteOutline } from "react-icons/io5";
 
+import { FiHash } from "react-icons/fi";
+
 export const sidebarMenu = [
   {
     id: 1,
@@ -32,24 +34,30 @@ export const sidebarMenu = [
   },
   {
     id: 4,
+    title: "Tags",
+    icon: FiHash,
+    path: "/tags",
+  },
+  {
+    id: 5,
     title: "Write",
     icon: HiOutlinePencilSquare,
     path: "/write",
   },
   {
-    id: 5,
+    id: 6,
     title: "Drafts",
     icon: FaRegFileAlt,
     path: "/drafts",
   },
   {
-    id: 6,
+    id: 7,
     title: "Theme",
     icon: IoColorPaletteOutline,
     path: "/theme",
   },
   {
-    id: 7,
+    id: 8,
     title: "More",
     icon: FaEllipsisH,
     path: "/more",

@@ -108,4 +108,16 @@ export const posts = [
     likes: 94,
     comments: 49,
   },
+  // {
+  //   id: 10,
+  //   title: "6codersZustand vs Redux Toolkit — Choosing a State Manager in 2025",
+  //   excerpt:
+  //     "Both libraries are mature and well-maintained. This comparison cuts through the noise and helps you pick the right tool for your specific project needs.",
+  //   authorName: "6coders",
+  //   publication: "The React Dev",
+  //   timeAgo: "2 days ago",
+  //   tags: ["React", "Zustand", "Redux"],
+  //   likes: 94,
+  //   comments: 49,
+  // }
 ];

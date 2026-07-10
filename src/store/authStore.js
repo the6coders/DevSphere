@@ -1,51 +1,72 @@
-import { create } from 'zustand';
-import axios from 'axios';
+import { create } from "zustand";
+import { authService } from "@/services/authService";
 
+/**
+ * useAuthStore — authentication state.
+ *
+ * Hydrates from localStorage on init so the user stays logged in across
+ * page refreshes. When the real backend is ready, only authService changes.
+ */
+export const useAuthStore = create((set, get) => ({
+  user: JSON.parse(localStorage.getItem("auth_user") ?? "null"),
+  token: localStorage.getItem("token") ?? null,
+  loading: false,
+  error: null,
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  // ── Actions ────────────────────────────────────────────────────────────────
 
-export const useAuthStore = create((set) => ({
-    user: null,
-    loading: false,
-    error: null,
-
-    // register a new user
-    register: async (name, email, password) => {
-        set({ loading: true, error: null });
-        try {
-            const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
-                name,
-                email,
-                password,
-            });
-            set({ user: response.data, loading: false });
-            return { success: true, data: response.data };
-        } catch (error) {
-            const errorMsg = error.response?.data?.message || 'Registration failed';
-            set({ error: errorMsg, loading: false });
-            return { success: false, message: errorMsg };
-        }
-    },
-    login: async (email, password) => {
-        set({ loading: true, error: null });
-        try {
-            const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
-                email,
-                password,
-            });
-            //save to local storage for persistence
-            localStorage.setItem('token', response.data.token);
-
-            set({ user: response.data, loading: false });
-            return { success: true, data: response.data };
-        } catch (error) {
-            const errorMsg = error.response?.data?.message || 'Login failed';
-            set({ error: errorMsg, loading: false });
-            return { success: false, message: errorMsg };
-        }
-    },
-    logout: () => {
-        localStorage.removeItem('token');
-        set({ user: null, loading: false, error: null });
+  login: async (email, password) => {
+    set({ loading: true, error: null });
+    try {
+      const { token, user } = await authService.login({ email, password });
+      localStorage.setItem("token", token);
+      localStorage.setItem("auth_user", JSON.stringify(user));
+      set({ user, token, loading: false });
+      return { success: true };
+    } catch (err) {
+      const message = err.message ?? "Login failed.";
+      set({ error: message, loading: false });
+      return { success: false, message };
     }
+  },
+
+  register: async (userData) => {
+    set({ loading: true, error: null });
+    try {
+      await authService.register(userData);
+      set({ loading: false });
+      return { success: true };
+    } catch (err) {
+      const message = err.message ?? "Registration failed.";
+      set({ error: message, loading: false });
+      return { success: false, message };
+    }
+  },
+
+  logout: async () => {
+    await authService.logout().catch(() => { });
+    localStorage.removeItem("token");
+    localStorage.removeItem("auth_user");
+    set({ user: null, token: null, loading: false, error: null });
+  },
+
+  fetchMe: async () => {
+    set({ loading: true, error: null });
+    try {
+      const user = await authService.getMe();
+      localStorage.setItem("auth_user", JSON.stringify(user));
+      set({ user, loading: false });
+    } catch {
+      // Token expired or invalid — clear everything
+      localStorage.removeItem("token");
+      localStorage.removeItem("auth_user");
+      set({ user: null, token: null, loading: false });
+    }
+  },
+
+  clearError: () => set({ error: null }),
+
+  // ── Selectors ──────────────────────────────────────────────────────────────
+  isAuthenticated: () => !!get().token,
 }));
+
