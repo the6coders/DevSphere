@@ -1,10 +1,11 @@
-import dotenv from "dotenv";
-dotenv.config();
+// import dotenv from "dotenv";
+// dotenv.config();
 
 import express from "express";
 import cors from "cors";
 import exphbs from "express-handlebars";
-import connectDB from "./config/db.js";
+import { connectDB, closeDB } from './config/db.js';
+import { env } from './config/env.js'
 
 // ── Route imports ──────────────────────────────────────────────────────────────
 import authRoutes from "./routes/auth.routes.js";
@@ -17,20 +18,54 @@ import searchRoutes from "./routes/search.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 
-const app = express();
-connectDB();
 
-const PORT = process.env.PORT || 5000;
+process.on('uncaughtException', (err) => {
+   console.error('Uncaught Exception! shutting down..:', err.name, err.message);
+   console.error(err.stack);
+   process.exit(1); // Exit the process to avoid undefined behavior
+})
+
+process.on('unhandledRejection', (err) => {
+   console.error(`Unhandled Rejection! shutting down..:`, err);
+   if (typeof gracefulShutdown === 'function') {
+      gracefulShutdown(unhandledRejection);
+   } else {
+      process.exit(1); // Exit the process if gracefulShutdown is not defined        
+   }
+});
+
+const app = express();
+
+app.use(cors({
+   origin: env.coresOrigins.length > 0 ? env.coresOrigins : '*',
+   credentials: true,
+}))
+// connectDB();
+
+// const PORT = process.env.PORT || 5000;
 
 // ── View engine ────────────────────────────────────────────────────────────────
+// app.engine("handlebars", exphbs.engine({ defaultLayout: "main" }));
+// app.set("view engine", "handlebars");
+
+// // ── Middleware ─────────────────────────────────────────────────────────────────
+// app.use(cors({ origin: process.env.CLIENT_URL || "*", credentials: true }));
+// app.use(express.urlencoded({ extended: false }));
+// app.use(express.json());
+// app.use(express.static("public"));
+
+
+// configure handlebars
 app.engine("handlebars", exphbs.engine({ defaultLayout: "main" }));
 app.set("view engine", "handlebars");
 
-// ── Middleware ─────────────────────────────────────────────────────────────────
-app.use(cors({ origin: process.env.CLIENT_URL || "*", credentials: true }));
+// middleware
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(express.static("public"));
+
+
+
 
 
 /* ============================================================
@@ -173,15 +208,55 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
 
 // ── Error handler (must be last) ──────────────────────────────────────────────
-app.use((err, req, res, _next) => {
-    const status = err.statusCode || err.status || 500;
-    res.status(status).json({
-        success: false,
-        message: err.message || "Internal Server Error",
-        ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
-    });
-});
+// app.use((err, req, res, _next) => {
+//     const status = err.statusCode || err.status || 500;
+//     res.status(status).json({
+//         success: false,
+//         message: err.message || "Internal Server Error",
+//         ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
+//     });
+// });
 
-app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-});
+let server;
+
+(async () => {
+   try {
+      await connectDB();
+      server = app.listen(env.port, () => {
+         console.log(` ✅ Server running on ${env.port} [${env.nodeEnv}]`);
+      });
+   } catch (error) {
+      console.error('❌ Failed to connect to MongoDB:', error);
+      process.exit(1); // Exit the process if the database connection fails
+   }
+
+
+})(); // Immediately Invoked Function Expression (IIFE) to run the async function
+
+async function gracefulShutdown(signal) {
+   console.log(`\n Signal: ${signal}. Cleaning up...`);
+
+   try {
+      if (server) {
+         await new Promise((resolve) => server.close(resolve));
+         console.log('HTTP server closed successfully ✅');
+      }
+      await closeDB();
+      console.log('Database connection closed successfully ✅');
+      process.exit(signal === 'unhandledRejection' ? 1 : 0); // Exit with code 1 for unhandledRejection, 0 for other signals      
+   } catch (error) {
+      console.error('❌ Error during HTTP server shutdown:', error);
+      process.exit(1);
+   }
+}
+
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+
+
+
+
+
+// app.listen(PORT, () => {
+//     console.log(`🚀 Server running on port ${PORT}`);
+// });

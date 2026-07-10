@@ -8,12 +8,12 @@ const LeftSidebar = ({ className = "" }) => {
       className={`sticky z-50 top-16 h-[calc(100vh-120px)] flex flex-col border-r border-zinc-800 bg-[#0d1117] px-3 py-5 ${className} h-screen `}
     >
       {/* Logo */}
-      <Link to="/" className="flex items-center gap-2.5 px-3 mb-6">
+      {/* <Link to="/" className="flex items-center gap-2.5 px-3 mb-6">
         <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0" aria-hidden="true">
           <span className="text-white font-bold text-sm leading-none">D</span>
         </div>
         <span className="text-white text-lg font-bold tracking-tight">DevSphere</span>
-      </Link>
+      </Link> */}
 
       {/* Navigation */}
       <nav className="flex-1 space-y-0.5 overflow-y-auto" aria-label="Main navigation">
