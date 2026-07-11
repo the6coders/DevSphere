@@ -78,16 +78,16 @@ export const loginUser = async (req, res) => {
 
     try {
 
-        const {email, password} = req.body;
+        const {email, username, password} = req.body;
 
-        // Find user and include password
-        const user = await User.findOne({ email })
+        // find user by email or username
+        const user = await User.findOne({ $or: [{ email }, { username }] })
             .select("+password");
 
         if (!user) {
             return res.status(404).json({
                 success: false,
-                message: "Invalid email or password"
+                message: "Invalid email, username, or password"
             });
         }
         // Compare password
@@ -100,7 +100,7 @@ export const loginUser = async (req, res) => {
         if (!isPasswordCorrect) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid email or password"
+                message: "Invalid email, username, or password"
             });
         }
 

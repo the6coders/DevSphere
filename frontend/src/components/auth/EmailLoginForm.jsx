@@ -6,8 +6,8 @@ import { toast } from "@/store/toastStore";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const EmailLoginForm = () => {
-  const [email, setEmail]               = useState("");
-  const [password, setPassword]         = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const login   = useAuthStore((s) => s.login);
@@ -16,7 +16,12 @@ const EmailLoginForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const result = await login(email, password);
+    // route identifier to the correct field based on whether it contains @
+    const isEmail = identifier.includes("@");
+    const result = await login({
+      ...(isEmail ? { email: identifier } : { username: identifier }),
+      password,
+    });
     if (result.success) {
       toast.success("Logged in successfully");
       navigate("/");
@@ -38,15 +43,15 @@ const EmailLoginForm = () => {
           htmlFor="auth-email"
           className="block text-sm font-medium text-zinc-300 mb-1.5"
         >
-          Email address
+          login with Email or Username
         </label>
         <input
-          id="auth-email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          autoComplete="email"
+          id="auth-identifier"
+          type="text"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="you@example.com or username"
+          autoComplete="username"
           required
           className="w-full bg-zinc-800/60 border border-zinc-700 focus:border-blue-500 text-white placeholder:text-zinc-500 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/50 transition-colors"
         />
