@@ -15,10 +15,10 @@ export const useAuthStore = create((set, get) => ({
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
-  login: async (email, password) => {
+  login: async (credentials) => {
     set({ loading: true, error: null });
     try {
-      const { token, user } = await authService.login({ email, password });
+      const { token, user } = await authService.login(credentials);
       localStorage.setItem("token", token);
       localStorage.setItem("auth_user", JSON.stringify(user));
       set({ user, token, loading: false });
