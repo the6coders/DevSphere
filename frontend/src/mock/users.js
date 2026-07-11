@@ -1,0 +1,150 @@
+export const mockUsers = {
+  johndoe: {
+    name: "John Doe",
+    username: "johndoe",
+    bio: "Senior full-stack developer with 8+ years of experience building scalable web applications. Passionate about clean architecture, developer experience, and writing about what I learn.",
+    location: "San Francisco, CA",
+    company: "The React Dev",
+    joinDate: "March 2023",
+    followers: 2840,
+    following: 156,
+    totalPosts: 47,
+    totalReads: 142600,
+    skills: ["React", "Node.js", "MongoDB", "TypeScript", "Docker", "AWS", "GraphQL"],
+    social: {
+      github: "johndoe",
+      twitter: "johndoe",
+      linkedin: "johndoe",
+      website: "https://johndoe.dev",
+      email: "john@johndoe.dev",
+    },
+  },
+  sarahkim: {
+    name: "Sarah Kim",
+    username: "sarahkim",
+    bio: "TypeScript advocate and open-source contributor. I write about type systems, compiler internals, and building robust software at scale.",
+    location: "Seoul, South Korea",
+    company: "TypeScript Weekly",
+    joinDate: "January 2023",
+    followers: 5120,
+    following: 89,
+    totalPosts: 63,
+    totalReads: 289400,
+    skills: ["TypeScript", "JavaScript", "Rust", "Compiler Design", "Open Source"],
+    social: {
+      github: "sarahkim",
+      twitter: "sarahkim_ts",
+      linkedin: "sarahkim",
+      website: "https://sarahkim.dev",
+      email: "sarah@tsweekly.io",
+    },
+  },
+  alexrivera: {
+    name: "Alex Rivera",
+    username: "alexrivera",
+    bio: "Indie hacker and solo developer. I build, ship, and write about SaaS products. Currently working on my third startup.",
+    location: "Austin, TX",
+    company: null,
+    joinDate: "June 2023",
+    followers: 9870,
+    following: 212,
+    totalPosts: 29,
+    totalReads: 512000,
+    skills: ["Next.js", "Stripe", "PostgreSQL", "Tailwind CSS", "SaaS", "Product"],
+    social: {
+      github: "alexrivera",
+      twitter: "alexrivera",
+      linkedin: null,
+      website: "https://alexrivera.io",
+      email: null,
+    },
+  },
+  priyapatel: {
+    name: "Priya Patel",
+    username: "priyapatel",
+    bio: "Frontend engineer obsessed with CSS, design systems, and accessibility. Writer at CSS Tricks. Speaker at various web conferences.",
+    location: "London, UK",
+    company: "CSS Tricks",
+    joinDate: "February 2023",
+    followers: 3340,
+    following: 278,
+    totalPosts: 38,
+    totalReads: 98700,
+    skills: ["CSS", "Tailwind CSS", "Figma", "Accessibility", "Design Systems", "React"],
+    social: {
+      github: "priyapatel",
+      twitter: "priyapatelcss",
+      linkedin: "priyapatel",
+      website: "https://priyapatel.design",
+      email: "priya@csstricks.com",
+    },
+  },
+  mustafa: {
+    name: "Mustafa",
+    username: "mustafa",
+    bio: "Software engineer and writer. I share what I learn about modern web development, state management, and building better products.",
+    location: null,
+    company: "The React Dev",
+    joinDate: "April 2024",
+    followers: 720,
+    following: 95,
+    totalPosts: 12,
+    totalReads: 18501,
+    skills: ["React", "Zustand", "Redux", "JavaScript", "Tailwind CSS"],
+    social: {
+      github: "mustafadev",
+      twitter: null,
+      linkedin: null,
+      website: null,
+      email: null,
+    },
+  },
+  
+  "6coders": {
+    name: "6coders",
+    username: "6coders",
+    bio: "Software engineer and writer. I share what I learn about modern web development, state management, and building better products.",
+    location: null,
+    company: "The React Dev",
+    joinDate: "April 2024",
+    followers: 720,
+    following: 95,
+    totalPosts: 12,
+    totalReads: 18501,
+    skills: ["React", "Zustand", "Redux", "JavaScript", "Tailwind CSS"],
+    social: {
+      github: "mustafadev",
+      twitter: null,
+      linkedin: null,
+      website: null,
+      email: null,
+    },
+  },
+};
+
+/**
+ * Returns a generic user profile for any username not found in mockUsers.
+ * Useful for visiting any /profile/:username route.
+ */
+export const getProfileUser = (username) => {
+    // Return the user from mockUsers if it exists, otherwise return an error saying user doesnt exist
+    if (!mockUsers[username]) {
+        return {
+            alert: "User not found.",
+        };
+  }
+  return mockUsers[username] ?? {
+    name: username.charAt(0).toUpperCase() + username.slice(1),
+    username,
+    bio: "Developer and writer sharing knowledge about software engineering and technology.",
+    location: null,
+    company: null,
+    joinDate: "2024",
+    followers: 0,
+    following: 0,
+    totalPosts: 0,
+    totalReads: 0,
+    skills: [],
+    social: {},
+  };
+}
