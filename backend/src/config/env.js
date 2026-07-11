@@ -10,7 +10,7 @@ const required = (key, fallback = undefined) => {
 
 export const env = {
     nodeEnv: process.env.NODE_ENV || 'development',
-    isProd: process.env.NODE_ENV || 'production',
+    isProd: process.env.NODE_ENV === "production",
     port: parseInt(process.env.PORT || '5000', 10),
 
 
